@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES | Diógenes Eleutério & Souza Advogados</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #1a1a2e;
+            --color-secondary: #16213e;
+            --color-accent: #c9a961;
+            --color-accent-light: #d4b97a;
+            --color-text: #f4f4f4;
+            --color-text-dark: #1a1a2e;
+            --color-bg: #0f0f1e;
+            --color-bg-light: #f8f5f0;
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-serif: 'Cormorant Garamond', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        body.loaded {
+            cursor: none;
+        }
+
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--color-accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        #custom-cursor.hover {
+            width: 50px;
+            height: 50px;
+            border-color: var(--color-accent-light);
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--color-primary);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #loading-screen.fade-out {
+            animation: fadeOut 1s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loading-text {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            letter-spacing: 0.1em;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 2px;
+            background: rgba(201, 169, 97, 0.2);
+            margin-top: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-accent);
+            transform: translateX(-100%);
+            animation: loadingBar 1.5s ease forwards;
+        }
+
+        @keyframes loadingBar {
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 5%;
+            z-index: 1000;
+            transition: background 0.3s ease, padding 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--color-text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--color-accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-accent);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        #hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 1400px;
+            padding: 0 5%;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-accent);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 10vw, 9rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 2rem;
+            color: var(--color-text);
+            letter-spacing: -0.02em;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(30px);
+            font-weight: 300;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1.5rem 4rem;
+            background: var(--color-accent);
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--color-accent-light);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-button:hover::before {
+            left: 0;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            opacity: 0;
+        }
+
+        .scroll-indicator::after {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 50px;
+            background: var(--color-accent);
+            margin: 1rem auto 0;
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLine {
+            0%, 100% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        section {
+            padding: 10rem 5%;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 6vw, 6rem);
+            font-weight: 700;
+            margin-bottom: 4rem;
+            line-height: 1.1;
+            color: var(--color-accent);
+        }
+
+        .section-number {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--color-accent);
+            letter-spacing: 0.2em;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        #about {
+            background: var(--color-bg-light);
+            color: var(--color-text-dark);
+        }
+
+        #about .section-title {
+            color: var(--color-primary);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 6rem;
+            align-items: start;
+        }
+
+        .about-left {
+            position: sticky;
+            top: 150px;
+        }
+
+        .about-highlight {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            line-height: 1.4;
+            margin-bottom: 3rem;
+            font-weight: 400;
+            color: var(--color-secondary);
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--color-text-dark);
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .stat-box {
+            display: inline-block;
+            padding: 2rem 3rem;
+            border: 2px solid var(--color-accent);
+            margin-top: 2rem;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-secondary);
+        }
+
+        #services {
+            background: var(--color-secondary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            margin-top: 5rem;
+        }
+
+        .service-card {
+            background: rgba(201, 169, 97, 0.05);
+            padding: 3rem;
+            border: 1px solid rgba(201, 169, 97, 0.2);
+            position: relative;
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            color: var(--color-accent);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .service-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .service-description {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--color-text);
+            opacity: 0.8;
+        }
+
+        #numbers {
+            background: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 5rem;
+            margin-top: 5rem;
+        }
+
+        .number-item {
+            text-align: center;
+        }
+
+        .number-value {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 1rem;
+            line-height: 1;
+        }
+
+        .number-label {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+        }
+
+        #testimonials {
+            background: var(--color-bg-light);
+            color: var(--color-text-dark);
+        }
+
+        #testimonials .section-title {
+            color: var(--color-primary);
+        }
+
+        .testimonials-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 4rem;
+            margin-top: 5rem;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 3rem;
+            position: relative;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .testimonial-quote {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            color: var(--color-secondary);
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--color-primary);
+            font-size: 1.1rem;
+        }
+
+        .testimonial-role {
+            font-size: 0.9rem;
+            color: var(--color-accent);
+            margin-top: 0.5rem;
+        }
+
+        #cta-final {
+            background: var(--color-primary);
+            text-align: center;
+            padding: 12rem 5%;
+        }
+
+        .cta-final-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 3rem;
+            line-height: 1.2;
+        }
+
+        footer {
+            background: var(--color-bg);
+            padding: 5rem 5% 3rem;
+            border-top: 1px solid rgba(201, 169, 97, 0.2);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 5rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-text {
+            line-height: 1.8;
+            opacity: 0.8;
+            max-width: 400px;
+        }
+
+        .footer-section h4 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--color-text);
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.3s ease, color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+            color: var(--color-accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(201, 169, 97, 0.1);
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+
+            #custom-cursor {
+                display: none;
+            }
+
+            .nav-links {
+                gap: 1.5rem;
+                flex-wrap: wrap;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .about-left {
+                position: static;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .testimonials-container {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .loading-text {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 5rem 5%;
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .reveal.active {
+            animation: revealUp 1s ease forwards;
+        }
+
+        @keyframes revealUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .word-reveal {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100px);
+        }
+    </style>
+</head>
+<body>
+    <div id="custom-cursor"></div>
+
+    <div id="loading-screen">
+        <div class="loading-text" id="loading-text">DES</div>
+        <div class="loading-bar"></div>
+    </div>
+
+    <header id="header">
+        <nav>
+            <div class="logo">DES</div>
+            <ul class="nav-links">
+                <li><a href="#about">Sobre</a></li>
+                <li><a href="#services">Áreas</a></li>
+                <li><a href="#testimonials">Clientes</a></li>
+                <li><a href="#cta-final">Contato</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero">
+        <canvas id="particles-canvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-subtitle">Excelência Jurídica Desde 1980</div>
+            <h1 class="hero-title" id="scramble-text">JUSTIÇA</h1>
+            <p class="hero-description">Defendendo seus direitos com excelência, para que a justiça seja sempre a última palavra. Mais de quatro décadas de compromisso com nossos clientes.</p>
+            <a href="#cta-final" class="cta-button magnetic-btn"><span>Fale Conosco</span></a>
+        </div>
+        <div class="scroll-indicator">Role para descobrir</div>
+    </section>
+
+    <section id="about">
+        <div class="about-grid">
+            <div class="about-left reveal">
+                <span class="section-number">01 — Sobre Nós</span>
+                <h2 class="section-title">Compromisso<br>e Excelência</h2>
+                <div class="stat-box">
+                    <span class="stat-number" data-count="44">0</span>
+                    <span class="stat-label">Anos de História</span>
+                </div>
+            </div>
+            <div class="about-right">
+                <p class="about-highlight reveal">DES | Diógenes Eleutério & Souza Advogados é sinônimo de tradição e competência jurídica.</p>
+                <p class="about-text reveal">Fundado em 1980 e localizado em Campinas, no interior de São Paulo, nosso escritório é regularmente inscrito na OAB/SP sob o nº 9674 e atua em todo o território nacional.</p>
+                <p class="about-text reveal">Com uma equipe altamente capacitada e especializada, oferecemos serviços de advocacia preventiva, consultiva e contenciosa, organizados em grupos específicos para atender às diversas necessidades de nossos clientes.</p>
+                <p class="about-text reveal">Nossa atuação se destaca na Região Metropolitana de Campinas, reconhecida pelo compromisso, competência e dinamismo na defesa dos interesses de nossos clientes. Essas qualidades são o resultado da sólida liderança e expertise de nossos advogados, mestres e especialistas nas diversas áreas do Direito.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <span class="section-number reveal">02 — Áreas de Atuação</span>
+        <h2 class="section-title reveal">Expertise<br>Especializada</h2>
+        <div class="services-grid">
+            <div class="service-card tilt-card reveal">
+                <span class="service-icon">⚖</span>
+                <h3 class="service-title">Direito Civil e Consumidor</h3>
+                <p class="service-description">Atuação completa em questões cíveis, contratuais e defesa do consumidor, garantindo seus direitos com precisão e dedicação.</p>
+            </div>
+            <div class="service-card tilt-card reveal">
+                <span class="service-icon">🏛</span>
+                <h3 class="service-title">Planejamento Patrimonial e Sucessório</h3>
+                <p class="service-description">Estruturação inteligente do seu patrimônio e sucessão familiar, protegendo seu legado para as próximas gerações.</p>
+            </div>
+            <div class="service-card tilt-card reveal">
+                <span class="service-icon">💼</span>
+                <h3 class="service-title">Direito Empresarial e Arbitragem</h3>
+                <p class="service-description">Assessoria estratégica para empresas, resolução de conflitos e arbitragem para soluções ágeis e eficientes.</p>
+            </div>
+            <div class="service-card tilt-card reveal">
+                <span class="service-icon">📋</span>
+                <h3 class="service-title">Direito Previdenciário</h3>
+                <p class="service-description">Defesa dos seus direitos previdenciários com conhecimento técnico e experiência em todas as instâncias.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="numbers">
+        <div class="numbers-grid">
+            <div class="number-item reveal">
+                <span class="number-value" data-count="1980">0</span>
+                <span class="number-label">Fundação</span>
+            </div>
+            <div class="number-item reveal">
+                <span class="number-value" data-count="2000">0</span>
+                <span class="number-label">+ Casos Atendidos</span>
+            </div>
+            <div class="number-item reveal">
+                <span class="number-value" data-count="98">0</span>
+                <span class="number-label">% Satisfação</span>
+            </div>
+            <div class="number-item reveal">
+                <span class="number-value" data-count="27">0</span>
+                <span class="number-label">Estados Atendidos</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials">
+        <span class="section-number reveal">03 — Depoimentos</span>
+        <h2 class="section-title reveal">O Que Dizem<br>Nossos Clientes</h2>
+        <div class="testimonials-container">
+            <div class="testimonial-card reveal">
+                <p class="testimonial-quote">"A expertise e dedicação da equipe DES foram fundamentais para resolver uma questão empresarial complexa. Profissionalismo exemplar e resultados concretos."</p>
+                <div class="testimonial-author">Ricardo Mendes Silva</div>
+                <div class="testimonial-role">CEO, Grupo Tecnológico</div>
+            </div>
+            <div class="testimonial-card reveal">
+                <p class="testimonial-quote">"Confiamos nosso planejamento sucessório à DES e recebemos um atendimento personalizado e estratégico. Segurança jurídica que nos trouxe tranquilidade familiar."</p>
+                <div class="testimonial-author">Maria Helena Rodrigues</div>
+                <div class="testimonial-role">Empresária</div>
+            </div>
+            <div class="testimonial-card reveal">
+                <p class="testimonial-quote">"Mais de 40 anos de tradição refletem na qualidade do atendimento. Conseguimos resolver uma questão previdenciária que se arrastava há anos. Gratidão e respeito por este escritório."</p>
+                <div class="testimonial-author">José Carlos Ferreira</div>
+                <div class="testimonial-role">Aposentado</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cta-final">
+        <h2 class="cta-final-title reveal">Pronto para defender<br>seus direitos com excelência?</h2>
+        <a href="mailto:contato@desadv.com.br" class="cta-button magnetic-btn"><span>Entre em Contato</span></a>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">DES</div>
+                <p class="footer-text">Diógenes Eleutério & Souza Advogados<br>OAB/SP nº 9674<br>Campinas - São Paulo</p>
+            </div>
+            <div class="footer-section">
+                <h4>Navegação</h4>
+                <ul class="footer-links">
+                    <li><a href="#about">Sobre Nós</a></li>
+                    <li><a href="#services">Áreas de Atuação</a></li>
+                    <li><a href="#testimonials">Depoimentos</a></li>
+                    <li><a href="#cta-final">Contato</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contato</h4>
+                <ul class="footer-links">
+                    <li><a href="mailto:contato@desadv.com.br">contato@desadv.com.br</a></li>
+                    <li><a href="tel:+551932345678">(19) 3234-5678</a></li>
+                    <li><a href="#">Trabalhe Conosco</a></li>
+                    <li><a href="#">Política de Privacidade</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 1980 - 2026 DES | Diógenes Eleutério & Souza Advogados - Todos os Direitos Reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            const speed = 0.15;
+            cursorX += (mouseX - cursorX) * speed;
+            cursorY += (mouseY - cursorY) * speed;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor hover effect
+        const hoverElements = document.querySelectorAll('a, button, .service-card, .testimonial-card');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Loading Screen
+        const loadingScreen = document.getElementById('loading-screen');
+        const loadingText = document.getElementById('loading-text');
+        
+        setTimeout(() => {
+            loadingScreen.classList.add('fade-out');
+            document.body.classList.add('loaded');
+            
+            // Start hero animations after loading
+            setTimeout(() => {
+                document.querySelector('.hero-subtitle').style.animation = 'revealUp 1s ease forwards';
+                document.querySelector('.hero-description').style.animation = 'revealUp 1s ease 0.3s forwards';
+                document.querySelector('.cta-button').style.animation = 'revealUp 1s ease 0.5s forwards';
+                document.querySelector('.scroll-indicator').style.animation = 'revealUp 1s ease 0.7s forwards';
+            }, 100);
+        }, 1500);
+
+        // Particles Canvas
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 80;
+        const connectionDistance = 150;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(201, 169, 97, 0.6)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        const opacity = (1 - distance / connectionDistance) * 0.3;
+                        ctx.strokeStyle = `rgba(201, 169, 97, ${opacity})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Text Scramble Effect
+        const scrambleText = document.getElementById('scramble-text');
+        const finalText = 'JUSTIÇA';
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        let iteration = 0;
+
+        setTimeout(() => {
+            const interval = setInterval(() => {
+                scrambleText.textContent = finalText
+                    .split('')
+                    .map((char, index) => {
+                        if (index < iteration) {
+                            return finalText[index];
+                        }
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    })
+                    .join('');
+
+                iteration += 1 / 3;
+
+                if (iteration >= finalText.length) {
+                    clearInterval(interval);
+                    scrambleText.textContent = finalText;
+                }
+            }, 50);
+        }, 1800);
+
+        // Parallax Scroll
+        const heroContent = document.querySelector('.hero-content');
+        const heroSubtitle = document.querySelector('.hero-subtitle');
+        
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallaxSpeed = 0.5;
+            
+            if (heroContent) {
+                heroContent.style.transform = `translateY(${scrolled * parallaxSpeed}px)`;
+                heroContent.style.opacity = 1 - scrolled / 600;
+            }
+        });
+
+        // Header Scroll Effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth Scroll
+        let scrollTarget = 0;
+        let scrollCurrent = 0;
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    scrollTarget = target.offsetTop - 100;
+                    smoothScrollTo();
+                }
+            });
+        });
+
+        function smoothScrollTo() {
+            scrollCurrent += (scrollTarget - scrollCurrent) * 0.1;
+            
+            if (Math.abs(scrollTarget - scrollCurrent) > 0.5) {
+                window.scrollTo(0, scrollCurrent);
+                requestAnimationFrame(smoothScrollTo);
+            } else {
+                window.scrollTo(0, scrollTarget);
+            }
+        }
+
+        // Reveal on Scroll
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(reveal => revealObserver.observe(reveal));
+
+        // Counter Animation
+        const counters = document.querySelectorAll('[data-count]');
+        
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+                    entry.target.classList.add('counted');
+                    animateCounter(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-count'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // 3D Tilt Cards
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            });
+        });
+
+        // Magnetic Buttons
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                const distance = Math.sqrt(x * x + y * y);
+                const maxDistance = 100;
+                
+                if (distance < maxDistance) {
+                    const strength = (maxDistance - distance) / maxDistance;
+                    const moveX = x * strength * 0.3;
+                    const moveY = y * strength * 0.3;
+                    
+                    btn.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                }
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // Word Reveal Animation for Section Titles
+        const sectionTitles = document.querySelectorAll('.section-title');
+        
+        sectionTitles.forEach(title => {
+            const text = title.innerHTML;
+            const words = text.split('<br>').join(' <br> ').split(' ');
+            title.innerHTML = '';
+            
+            words.forEach((word, index) => {
+                if (word === '<br>') {
+                    title.innerHTML += '<br>';
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'word-reveal';
+                    span.textContent = word + ' ';
+                    span.style.animationDelay = `${index * 0.1}s`;
+                    title.appendChild(span);
+                }
+            });
+        });
+
+        const titleObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const words = entry.target.querySelectorAll('.word-reveal');
+                    words.forEach(word => {
+                        word.style.animation = 'revealUp 0.8s ease forwards';
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        sectionTitles.forEach(title => titleObserver.observe(title));
+
+        // Disable heavy animations on mobile
+        if (window.innerWidth <= 768) {
+            particles.length = 0;
+            tiltCards.forEach(card => {
+                card.style.transform = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
+```
+```html
+</body>
+</html>
+```
+</body>
+</html>
